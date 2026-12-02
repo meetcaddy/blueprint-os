@@ -31,8 +31,10 @@ def is_catastrophe(cmd):
 
 
 # --- SECRET surfaces ---
+# Secret token shapes (the key's own prefix and form). A guard WARNS on a hit; it never blocks a write.
 SECRET_IN_CONTENT = re.compile(
-    r"\bsk-[A-Za-z0-9_\-]{20,}|\b(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}|\bAKIA[0-9A-Z]{16}\b|"
+    r"\bsk-[A-Za-z0-9_\-]{20,}|\b(sk|rk)_(live|test)_[A-Za-z0-9]{16,}|\b(ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{20,}|"
+    r"\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_\-]{35}\b|"
     r"\bpit-[A-Za-z0-9\-]{16,}|\bxox[baprs]-[A-Za-z0-9\-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 SECRET_PATH = re.compile(r"(?i)(\.env(\.|$)|\.pem$|id_rsa|/credentials$|\.aws/credentials|caddy\.env|\.pgpass|\.netrc|\.ssh/)")
 SECRET_READ_BASH = re.compile(r"(?i)\b(cat|less|more|head|tail|bat)\b[^\n]*(\.env\b|\.pem\b|id_rsa\b|/credentials\b|caddy\.env|\.pgpass|\.netrc)")

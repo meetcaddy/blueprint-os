@@ -149,5 +149,29 @@ check "git ignores .blueprint/" '[[ "$(git check-ignore .blueprint/x 2>/dev/null
 mkdir -p package; echo t > package/transcript.md; echo r > package/README.md; git add -A >/dev/null 2>&1
 check "git keeps the package note but never the transcript" 'git ls-files --error-unmatch package/README.md >/dev/null 2>&1 && ! git ls-files --error-unmatch package/transcript.md >/dev/null 2>&1'
 
+# every token shape in the shared rules is caught by BOTH key scanners (samples built in pieces)
+shapes="$(HERE="$HERE" python3 -I - <<'PY'
+import importlib.util, os
+def load(name, f):
+    sp = importlib.util.spec_from_file_location(name, os.path.join(os.environ["HERE"], "os/bin", f))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+ci = load("ci", "context-index.py"); hp = load("hp", "handoff-packet.py")
+A = "abcdefghijklmnopqrstuvwxyz0123456789"
+samples = {
+ "openai": "sk" + "-" + A[:24], "stripe-live": "sk" + "_live_" + A[:20], "stripe-restricted": "rk" + "_test_" + A[:20],
+ "github-ghp": "gh" + "p_" + A[:24], "github-ghr": "gh" + "r_" + A[:24], "github-pat": "github" + "_pat_" + A[:24],
+ "aws": "AK" + "IA" + "ABCDEFGHIJKLMNOP", "google": "AI" + "za" + A[:35], "ghl": "pi" + "t-" + A[:20],
+ "slack": "xo" + "xb-" + "1234567890ab", "pem": "-----BEGIN " + "RSA PRIVATE KEY-----",
+}
+bad = []
+for label, tok in samples.items():
+    line = "note " + tok + " end"
+    if not any(p.search(line) for p in ci.CONTENT_FLAGS): bad.append("context-index:" + label)
+    if not any(p.search(line) for p in hp.KEY_LIKE): bad.append("handoff-packet:" + label)
+print("ok" if not bad else " ".join(bad))
+PY
+)"
+check "key scanners: every shared token shape caught by context-index and handoff-packet ($shapes)" '[[ "$shapes" == ok ]]'
+
 echo; echo "context tests: $pass passed, $fail failed"
 [[ $fail -eq 0 ]]
