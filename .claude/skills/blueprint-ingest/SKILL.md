@@ -150,7 +150,7 @@ The transcript still wins every disagreement with the intake document (Step 3, r
 
 ## Step 2: Capture the session date
 
-The session date matters: it starts the owner's 30-day engagement credit window. Find it in
+The session date matters: it starts the owner's 60-day engagement credit window. Find it in
 this order:
 1. **Spoken at the session open** (pattern P1 below), the primary source.
 2. **The roadmap brief's** `**Session date:**` line, when the brief is there.
@@ -158,7 +158,7 @@ this order:
 4. **The transcript file's own date information.**
 5. If all four fail: **ask the owner** ("What day was your Blueprint session?").
 
-Record the date and compute the credit window end (session date + 30 days). Both go into
+Record the date and compute the credit window end (session date + 60 days). Both go into
 `BUSINESS.md`.
 
 ## Step 3: Parse the transcript, and the brief (the exact rules)
